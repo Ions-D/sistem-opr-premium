@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem OPR Premium — Penjana One Page Report Pendidikan</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/opr-sheet.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BAR ATAS -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark">OPR</div>
+        <div>
+          <div class="brand-title">Sistem OPR Premium</div>
+          <div class="brand-sub">Penjana One Page Report A4 Potret • Aliran Kerja 2 Fasa</div>
+        </div>
+      </div>
+
+      <nav class="step-nav" role="tablist" aria-label="Aliran Kerja OPR">
+        <button class="step-tab active" data-tab="input" id="tab-btn-input" role="tab" aria-selected="true">
+          <span class="step-num">1</span>
+          <span>Sumber &amp; Media</span>
+        </button>
+        <button class="step-tab" data-tab="phase1" id="tab-btn-phase1" role="tab" aria-selected="false">
+          <span class="step-num">2</span>
+          <span>Fasa 1: Rangka</span>
+        </button>
+        <button class="step-tab locked" data-tab="phase2" id="tab-btn-phase2" role="tab" aria-selected="false">
+          <span class="step-num">3</span>
+          <span>Fasa 2: Jana A4</span>
+          <span class="lock-pill" id="phase2-lock-pill">Terkunci</span>
+        </button>
+        <button class="step-tab" data-tab="dashboard" id="tab-btn-dashboard" role="tab" aria-selected="false">
+          <span class="step-num">4</span>
+          <span>Dashboard &amp; Cloud</span>
+          <span class="sync-dot" id="nav-sync-badge">Simulasi</span>
+        </button>
+        <button class="step-tab" data-tab="prompts" id="tab-btn-prompts" role="tab" aria-selected="false">
+          <span class="step-num">5</span>
+          <span>Prompt Sistem</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-save-project" title="Simpan fail projek JSON">Simpan Projek</button>
+        <label class="btn btn-ghost btn-sm" for="input-load-project" title="Muat semula fail projek JSON">
+          Muat Projek
+          <input type="file" id="input-load-project" accept=".json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="main-wrap">
+      <!-- =============================================================== -->
+      <!-- TAB 1: SUMBER DOKUMEN & MEDIA                                   -->
+      <!-- =============================================================== -->
+      <section class="tab-panel active" id="panel-input">
+        <div class="hero-banner">
+          <div>
+            <h1>Muat Naik Dokumen &amp; Aset Asal Program</h1>
+            <p>
+              Sistem membaca fakta bertulis sahaja tanpa mereka data, mengekalkan logo &amp; foto asal 100%,
+              serta mengunci Fasa 2 sehingga rangka disahkan dengan arahan <strong>BUAT OPR</strong>.
+            </p>
+          </div>
+          <div class="demo-bar">
+            <select id="select-demo-doc" class="input-select" aria-label="Pilih contoh dokumen">
+              <option value="stem_partial">Contoh 1: Bengkel STEM &amp; Robotik (Uji [DATA DIPERLUKAN])</option>
+              <option value="spm_complete">Contoh 2: Kem Kecemerlangan SPM (Lengkap)</option>
+            </select>
+            <button class="btn btn-gold" id="btn-load-demo">Muat Data &amp; Media Demo</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- KIRI: DOKUMEN SUMBER -->
+          <div class="card">
+            <div class="card-head">
+              <h2>1. Dokumen Sumber (Kertas Kerja / Surat / Laporan)</h2>
+              <span class="badge badge-navy">Luar Talian + Pilihan AI</span>
+            </div>
+
+            <div class="dropzone" id="doc-dropzone">
+              <input type="file" id="input-docs" accept=".txt,.md,.csv,.docx,.pdf" multiple hidden />
+              <div class="dropzone-title">Seret &amp; Lepas Fail Dokumen atau Klik untuk Muat Naik</div>
+              <div class="dropzone-sub">Menyokong <strong>.TXT, .DOCX, .PDF, .MD</strong> (boleh pilih lebih daripada satu fail)</div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-browse-docs">Pilih Fail Dokumen</button>
+            </div>
+
+            <div id="doc-file-list" class="file-chips"></div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="textarea-source">Teks Dokumen Digabungkan (Boleh Tampal / Sunting Terus)</label>
+                <span class="hint-text" id="source-word-count">0 patah perkataan</span>
+              </div>
+              <textarea
+                id="textarea-source"
+                rows="12"
+                placeholder="Tampal kandungan kertas kerja, surat jemputan, atau laporan program di sini — atau muat naik fail di atas..."
+              ></textarea>
+            </div>
+
+            <!-- MOD PILIHAN GEMINI API -->
+            <details class="ai-box">
+              <summary>Tetapan Enjin Pengekstrak (Lalai: Enjin Luar Talian • Pilihan: Gemini API Multimodal)</summary>
+              <div class="ai-box-body">
+                <p class="small-note">
+                  Secara lalai, sistem mengekstrak fakta secara tempatan tanpa kunci API. Jika anda memuat naik PDF imbasan atau mahu pengekstrakan AI multimodal, masukkan kunci API Gemini anda (disimpan dalam sesi pelayar sahaja).
+                </p>
+                <div class="inline-grid-2">
+                  <div class="field-group">
+                    <label for="input-gemini-key">Kunci API Gemini (Pilihan)</label>
+                    <input type="password" id="input-gemini-key" placeholder="AIza..." autocomplete="off" />
+                  </div>
+                  <div class="field-group">
+                    <label for="select-gemini-model">Model Gemini</label>
+                    <select id="select-gemini-model" class="input-select">
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Pantas &amp; Tepat)</option>
+                      <option value="gemini-2.5-pro">gemini-2.5-pro (Dokumen Kompleks)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="card-actions">
+              <button class="btn btn-primary btn-lg" id="btn-run-phase1">
+                Analisis &amp; Jana Rangka (Fasa 1) &rarr;
+              </button>
+              <button class="btn btn-outline" id="btn-run-phase1-ai">
+                Analisis Guna Gemini API
+              </button>
+            </div>
+          </div>
+
+          <!-- KANAN: LOGO, GAMBAR PROGRAM & OPR CONTOH -->
+          <div class="stack-col">
+            <!-- POLISI LOGO -->
+            <div class="card">
+              <div class="card-head">
+                <h2>2. Logo Rasmi (Wajib Kekal Asal)</h2>
+                <span class="badge badge-gold">Sifar Herotan</span>
+              </div>
+              <p class="small-note">
+                Sistem menyalin fail logo asal anda tanpa melukis semula, mengubah warna atau perkadaran. Jika tiada logo, sistem menyediakan <strong>ruang kosong segi empat bersih</strong> di kiri atas.
+              </p>
+
+              <div class="logo-uploader-row">
+                <div class="logo-thumb-wrap" id="logo-preview-box">
+                  <span class="muted-mini">Ruang Kosong</span>
+                </div>
+                <div class="logo-controls">
+                  <input type="file" id="input-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-browse-logo">Muat Naik Logo Asal</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-logo">Kosongkan Logo</button>
+                  </div>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="chk-blank-logo" />
+                    <span>Paksa ruang kosong segi empat di kiri atas (tampal logo manual kemudian)</span>
+                  </label>
+                  <div class="muted-mini" id="logo-meta-info">Status: Ruang kosong segi empat aktif</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GAMBAR PROGRAM -->
+            <div class="card">
+              <div class="card-head">
+                <h2>3. Gambar Asal Program (1 Utama + 2–3 Sokongan)</h2>
+                <span class="badge badge-navy" id="photo-count-badge">0 gambar</span>
+              </div>
+              <p class="small-note">
+                Gunakan gambar sebenar program. Sistem tidak menjana orang baharu atau mengubah wajah dan identiti peserta. Anda boleh pilih fokus bingkai (Atas / Tengah / Bawah) supaya wajah tidak terpotong.
+              </p>
+              <input type="file" id="input-photos" accept="image/*" multiple hidden />
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-browse-photos">Muat Naik Gambar Program</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-photos">Padam Semua Gambar</button>
+              </div>
+              <div id="photo-manager-list" class="photo-grid-admin"></div>
+            </div>
+
+            <!-- OPR CONTOH (RUJUKAN GAYA SAHAJA) -->
+            <div class="card">
+              <div class="card-head">
+                <h2>4. OPR Contoh (Pilihan — Rujukan Gaya Sahaja)</h2>
+                <span class="badge badge-orange">Palet Sahaja</span>
+              </div>
+              <p class="small-note">
+                Jika dimuat naik, sistem hanya mengadaptasi palet warna dominan OPR contoh dan <strong>tidak sekali-kali menyalin maklumat program lama</strong>.
+              </p>
+              <input type="file" id="input-ref-opr" accept="image/*" hidden />
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-browse-ref">Muat Naik OPR Contoh</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-ref">Guna Palet Lalai</button>
+              </div>
+              <div id="ref-opr-status" class="ref-status hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: FASA 1 — RANGKA, SUNTINGAN & PENGESAHAN BUAT OPR         -->
+      <!-- =============================================================== -->
+      <section class="tab-panel" id="panel-phase1">
+        <div class="phase-header-bar">
+          <div>
+            <h1>FASA 1 – Rangka OPR &amp; Semakan Fakta</h1>
+            <p>Semak setiap medan di bawah. Medan bertanda <code>[DATA DIPERLUKAN]</code> akan dilangkau secara automatik pada OPR akhir.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-back-input">&larr; Kembali ke Sumber</button>
+            <button class="btn btn-outline btn-sm" id="btn-submit-sheet-p1">Hantar Rekod ke Google Sheet</button>
+            <button class="btn btn-ghost btn-sm" id="btn-copy-rangka">Salin Teks Rangka</button>
+          </div>
+        </div>
+
+        <div class="grid-phase1">
+          <!-- BORANG SUNTINGAN BERSTRUKTUR 10 KOMPONEN -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Borang Semakan 10 Komponen Rangka</h2>
+              <span class="badge badge-navy">Bahasa Melayu Standard</span>
+            </div>
+
+            <!-- 1. Tajuk -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="ed-tajuk">1. Tajuk Program (Maksimum 10 patah perkataan)</label>
+                <span class="counter-pill" id="cnt-tajuk">0 / 10</span>
+              </div>
+              <input type="text" id="ed-tajuk" />
+            </div>
+
+            <!-- 2. Maklumat -->
+            <div class="sub-block">
+              <h3>2. Maklumat Program</h3>
+              <div class="inline-grid-2">
+                <div class="field-group"><label for="ed-tarikh">Tarikh</label><input type="text" id="ed-tarikh" /></div>
+                <div class="field-group"><label for="ed-masa">Masa</label><input type="text" id="ed-masa" /></div>
+                <div class="field-group"><label for="ed-tempat">Tempat</label><input type="text" id="ed-tempat" /></div>
+                <div class="field-group"><label for="ed-penganjur">Penganjur</label><input type="text" id="ed-penganjur" /></div>
+                <div class="field-group"><label for="ed-sasaran">Kumpulan Sasaran</label><input type="text" id="ed-sasaran" /></div>
+                <div class="field-group"><label for="ed-peserta">Bilangan Peserta</label><input type="text" id="ed-peserta" /></div>
+              </div>
+            </div>
+
+            <!-- 3. Peranan -->
+            <div class="sub-block">
+              <h3>3. Peranan (Jangan Tertukar Peranan)</h3>
+              <div class="inline-grid-3">
+                <div class="field-group"><label for="ed-penyelaras">Penyelaras</label><input type="text" id="ed-penyelaras" /></div>
+                <div class="field-group"><label for="ed-penceramah">Penceramah</label><input type="text" id="ed-penceramah" /></div>
+                <div class="field-group"><label for="ed-fasilitator">Fasilitator</label><input type="text" id="ed-fasilitator" /></div>
+              </div>
+            </div>
+
+            <!-- 4. Ringkasan -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="ed-ringkasan">4. Ringkasan (40–60 patah perkataan)</label>
+                <span class="counter-pill" id="cnt-ringkasan">0 patah</span>
+              </div>
+              <textarea id="ed-ringkasan" rows="4"></textarea>
+            </div>
+
+            <!-- 5 & 6. Objektif & Aktiviti -->
+            <div class="inline-grid-2">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="ed-objektif">5. Objektif (2–4 ayat, satu baris setiap satu)</label>
+                  <span class="counter-pill" id="cnt-objektif">0</span>
+                </div>
+                <textarea id="ed-objektif" rows="5"></textarea>
+              </div>
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="ed-aktiviti">6. Aktiviti Utama (3–5 aktiviti, satu baris setiap satu)</label>
+                  <span class="counter-pill" id="cnt-aktiviti">0</span>
+                </div>
+                <textarea id="ed-aktiviti" rows="5"></textarea>
+              </div>
+            </div>
+
+            <!-- 7. Data Utama -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="ed-data-utama">7. Data Utama (3–5 baris, format: <code>angka | label</code>)</label>
+                <span class="counter-pill" id="cnt-data">0</span>
+              </div>
+              <textarea id="ed-data-utama" rows="4" placeholder="120 | Peserta Terlibat&#10;4 | Sekolah Menyertai"></textarea>
+            </div>
+
+            <!-- 8. Impak -->
+            <div class="field-group">
+              <label for="ed-impak">8. Impak (Jika tiada data rasmi, guna frasa seperti "Peserta berpeluang…")</label>
+              <textarea id="ed-impak" rows="2"></textarea>
+            </div>
+
+            <!-- 9. Rumusan -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="ed-rumusan">9. Rumusan &amp; Tindakan Susulan (Maksimum 30 patah perkataan)</label>
+                <span class="counter-pill" id="cnt-rumusan">0 / 30</span>
+              </div>
+              <textarea id="ed-rumusan" rows="2"></textarea>
+            </div>
+
+            <!-- Pengaki -->
+            <div class="field-group">
+              <label for="ed-disediakan">Pengaki — Disediakan oleh ([NAMA / UNIT / SEKOLAH])</label>
+              <input type="text" id="ed-disediakan" placeholder="Contoh: Panitia Sains, SK Taman Harmoni" />
+            </div>
+          </div>
+
+          <!-- KANAN: PAPARAN RANGKA RASMI, AUDIT KUALITI & GERBANG BUAT OPR -->
+          <div class="stack-col">
+            <!-- GERBANG PENGESAHAN WAJIB -->
+            <div class="card gate-card">
+              <div class="card-head">
+                <h2>Pengesahan Fasa 1 &rarr; Fasa 2</h2>
+                <span class="badge badge-orange">Wajib Disahkan</span>
+              </div>
+              <p class="gate-prompt">Semak rangka di atas. Taip <strong>BUAT OPR</strong> untuk jana.</p>
+              <div class="gate-input-row">
+                <input
+                  type="text"
+                  id="input-confirm-gate"
+                  placeholder="Taip BUAT OPR di sini..."
+                  autocomplete="off"
+                />
+                <button class="btn btn-primary" id="btn-confirm-opr">Jana OPR A4</button>
+              </div>
+              <div class="gate-status" id="gate-status-msg">
+                Fasa 2 dikunci sehingga arahan <strong>BUAT OPR</strong> disahkan.
+              </div>
+            </div>
+
+            <!-- AUDIT KUALITI -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Audit Kualiti &amp; Pematuhan</h2>
+                <span class="badge badge-navy" id="audit-summary-badge">Semakan</span>
+              </div>
+              <ul class="audit-list" id="audit-checklist"></ul>
+            </div>
+
+            <!-- OUTPUT RANGKA TEKS RASMI -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Output Rangka Rasmi (Teks Fasa 1)</h2>
+              </div>
+              <pre class="rangka-pre" id="rangka-text-output"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: FASA 2 — PRATONTON A4 POTRET & EKSPORT                   -->
+      <!-- =============================================================== -->
+      <section class="tab-panel" id="panel-phase2">
+        <div class="phase-header-bar">
+          <div>
+            <h1>FASA 2 – Penjana OPR A4 Potret Premium</h1>
+            <p>Satu halaman A4 potret siap cetak. Semua medan <code>[DATA DIPERLUKAN]</code> dilangkau secara bersih.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-back-phase1">&larr; Sunting Rangka</button>
+            <button class="btn btn-outline btn-sm" id="btn-submit-sheet-p2">Hantar Rekod ke Sheet</button>
+            <button class="btn btn-navy btn-sm" id="btn-upload-drive-p2">Jana Laporan PDF &rarr; Drive</button>
+            <button class="btn btn-gold btn-sm" id="btn-export-png-hd">Muat Turun PNG (300 DPI)</button>
+            <button class="btn btn-primary btn-sm" id="btn-print-pdf">Cetak / Simpan PDF A4</button>
+          </div>
+        </div>
+
+        <div class="phase2-toolbar card">
+          <div class="toolbar-item">
+            <label for="select-palette">Tema Warna Editorial</label>
+            <select id="select-palette" class="input-select">
+              <option value="editorial_default">Editorial Premium (Biru Tua, Oren, Putih, Emas)</option>
+              <option value="diraja_emas">Biru Diraja &amp; Emas Rasmi</option>
+              <option value="zamrud_pendidikan">Hijau Zamrud &amp; Emas Pendidikan</option>
+              <option value="marun_korporat">Marun Akademik &amp; Emas</option>
+            </select>
+          </div>
+
+          <div class="toolbar-item">
+            <label for="select-export-dpi">Resolusi Eksport PNG</label>
+            <select id="select-export-dpi" class="input-select">
+              <option value="3">300 DPI — Siap Cetak (2382 × 3369 px)</option>
+              <option value="2">200 DPI — Kongsi Digital (1588 × 2246 px)</option>
+            </select>
+          </div>
+
+          <div class="toolbar-item">
+            <label class="checkbox-row" style="margin-top: 20px;">
+              <input type="checkbox" id="chk-blank-logo-p2" />
+              <span>Guna ruang kosong logo (kiri atas)</span>
+            </label>
+          </div>
+
+          <div class="toolbar-item toolbar-meta">
+            <span class="badge badge-pass" id="p2-compliance-badge">Sedia Dieksport</span>
+          </div>
+        </div>
+
+        <div class="opr-preview-stage" id="opr-preview-stage">
+          <!-- Dirender secara dinamik oleh js/opr-renderer.js -->
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 4: DASHBOARD AUTO-SYNC GOOGLE SHEET & GOOGLE DRIVE          -->
+      <!-- =============================================================== -->
+      <section class="tab-panel" id="panel-dashboard">
+        <div class="phase-header-bar">
+          <div>
+            <h1>Dashboard Auto-Sync Google Sheets &amp; Google Drive</h1>
+            <p>
+              Data dashboard disegerak secara automatik daripada Google Sheet anda. Semua rekod borang dihantar ke Sheet dan laporan PDF keseluruhan/individu disimpan terus ke Google Drive.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-sync-now">Segerak Sekarang</button>
+            <button class="btn btn-primary btn-sm" id="btn-gen-overall-pdf">Jana Laporan PDF Dashboard Keseluruhan &rarr; Drive</button>
+          </div>
+        </div>
+
+        <!-- TETAPAN SAMBUNGAN APPS SCRIPT -->
+        <div class="card cloud-config-card">
+          <div class="card-head">
+            <h2>Tetapan Integrasi Google Sheet &amp; Google Drive</h2>
+            <span class="badge badge-orange" id="cloud-mode-badge">Mod Simulasi Tempatan</span>
+          </div>
+
+          <div class="cloud-ids-bar">
+            <div>
+              <strong>ID Google Sheet:</strong>
+              <code>1eZifSByJVsCGqGdnPHiDXybbcIcbX5yjT9bx4tsti4c</code>
+              <a href="https://docs.google.com/spreadsheets/d/1eZifSByJVsCGqGdnPHiDXybbcIcbX5yjT9bx4tsti4c/edit" target="_blank" rel="noopener">Buka Sheet &nearr;</a>
+            </div>
+            <div>
+              <strong>ID Folder Google Drive:</strong>
+              <code>1fzojgdJxOK0XRbpPh8MTB95iIG872Eb4</code>
+              <a href="https://drive.google.com/drive/folders/1fzojgdJxOK0XRbpPh8MTB95iIG872Eb4" target="_blank" rel="noopener">Buka Drive &nearr;</a>
+            </div>
+          </div>
+
+          <div class="cloud-url-row">
+            <div class="field-group" style="flex:1;margin-bottom:0;">
+              <label for="input-gas-url">URL Web App Google Apps Script (hasil Deploy <code>Code.gs</code>)</label>
+              <input
+                type="text"
+                id="input-gas-url"
+                placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                autocomplete="off"
+              />
+            </div>
+            <button class="btn btn-navy" id="btn-save-gas-url">Simpan &amp; Uji Sambungan</button>
+            <label class="checkbox-row" style="margin-bottom:6px;">
+              <input type="checkbox" id="chk-auto-sync" checked />
+              <span>Auto-Sync (30s)</span>
+            </label>
+          </div>
+          <div class="muted-mini" id="sync-last-time" style="margin-top:8px;">Status segerak: Belum disegerakkan</div>
+        </div>
+
+        <!-- KPI DASHBOARD -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-num" id="kpi-total-records">0</div>
+            <div class="kpi-lbl">Jumlah Rekod Program / OPR</div>
+          </div>
+          <div class="kpi-card kpi-card--accent">
+            <div class="kpi-num" id="kpi-total-participants">0</div>
+            <div class="kpi-lbl">Jumlah Peserta Terlibat</div>
+          </div>
+          <div class="kpi-card kpi-card--gold">
+            <div class="kpi-num" id="kpi-total-units">0</div>
+            <div class="kpi-lbl">Unit / Penganjur Aktif</div>
+          </div>
+          <div class="kpi-card kpi-card--pass">
+            <div class="kpi-num" id="kpi-total-drive">0</div>
+            <div class="kpi-lbl">Laporan PDF di Google Drive</div>
+          </div>
+        </div>
+
+        <!-- JADUAL REKOD DARI GOOGLE SHEET -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <h2>Senarai Rekod Google Sheet (Auto-Sync)</h2>
+            <input
+              type="text"
+              id="input-dashboard-search"
+              placeholder="Cari tajuk, penganjur, tempat, penyelaras..."
+              style="max-width:310px;"
+            />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Tarikh Hantar</th>
+                  <th>Tajuk Program</th>
+                  <th>Tarikh &amp; Tempat</th>
+                  <th>Penganjur &amp; Penyelaras</th>
+                  <th>Peserta</th>
+                  <th>Status &amp; Drive</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-records-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Tiada rekod lagi. Isi OPR dan klik "Hantar Rekod ke Google Sheet".</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LOG FAIL PDF GOOGLE DRIVE & KOD APPS SCRIPT -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Log Laporan PDF di Google Drive</h2>
+              <span class="badge badge-navy" id="drive-log-count">0 fail</span>
+            </div>
+            <div id="drive-log-list" class="drive-log-list">
+              <div class="muted-mini">Belum ada laporan PDF dijana ke Google Drive.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Header Google Sheet &amp; Kod Apps Script (<code>Code.gs</code>)</h2>
+              <div class="btn-row">
+                <button class="btn btn-outline btn-sm" id="btn-copy-sheet-headers">Salin Header Sheet</button>
+                <button class="btn btn-gold btn-sm" id="btn-copy-gas-code">Salin Code.gs</button>
+              </div>
+            </div>
+            <p class="small-note">
+              Tampal Header terus ke sel <strong>A1</strong> Google Sheet anda (atau jalankan fungsi <code>setupSistemOPR()</code> dalam Apps Script untuk cipta header secara automatik).
+            </p>
+            <textarea id="box-sheet-headers" class="code-area" rows="3" readonly></textarea>
+            <textarea id="box-gas-code" class="code-area" rows="9" readonly style="margin-top:10px;"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 5: PROMPT SISTEM SEDIA GUNA                                 -->
+      <!-- =============================================================== -->
+      <section class="tab-panel" id="panel-prompts">
+        <div class="phase-header-bar">
+          <div>
+            <h1>Prompt Sistem Sedia Guna (Untuk AI / API / Custom GPT)</h1>
+            <p>Prompt yang distrukturkan daripada arahan asal anda menjadi seni bina sistem penuh dua fasa.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>1. Prompt Induk Sistem (Master System Prompt)</h2>
+              <button class="btn btn-outline btn-sm" data-copy-target="prompt-master-box">Salin</button>
+            </div>
+            <p class="small-note">Gunakan sebagai <code>systemInstruction</code> dalam Gemini, ChatGPT, atau aplikasi AI pendidikan anda.</p>
+            <textarea id="prompt-master-box" class="code-area" rows="16" readonly></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>2. Prompt Modul API Fasa 1 (Output JSON)</h2>
+              <button class="btn btn-outline btn-sm" data-copy-target="prompt-json-box">Salin</button>
+            </div>
+            <p class="small-note">Digunakan oleh enjin backend/API sistem ini untuk menukar kertas kerja kepada JSON sah berstruktur.</p>
+            <textarea id="prompt-json-box" class="code-area" rows="16" readonly></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>3. Prompt Audit Kualiti Pra-Jana (Fasa 2)</h2>
+              <button class="btn btn-outline btn-sm" data-copy-target="prompt-audit-box">Salin</button>
+            </div>
+            <p class="small-note">Semakan pematuhan automatik bagi had perkataan, polisi logo asal, integriti foto dan ejaan.</p>
+            <textarea id="prompt-audit-box" class="code-area" rows="12" readonly></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>4. Prompt Dinamik Projek Semasa</h2>
+              <button class="btn btn-primary btn-sm" data-copy-target="prompt-runtime-box">Salin Prompt Projek</button>
+            </div>
+            <p class="small-note">Menggabungkan Prompt Induk Sistem bersama rangka semasa, status logo, foto dan palet warna anda.</p>
+            <textarea id="prompt-runtime-box" class="code-area" rows="12" readonly></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
